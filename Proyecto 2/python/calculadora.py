@@ -15,7 +15,7 @@ while True:
         if tecla == "C":
             pantalla.innerText = "0"
 
-        elif "⬅" in tecla:
+        elif "⬅️" in tecla:
             if len(texto) > 1 and texto != "Error":
                 pantalla.innerText = texto[:-1]
             else:
@@ -23,9 +23,64 @@ while True:
 
         elif tecla == "=":
             try:
-                operacion = texto.replace("%", "/100")
-                resultado = eval(operacion)
-                pantalla.innerText = str(resultado)
+                plano = ""
+                for simbolo in texto:
+                    if simbolo == "%":
+                        plano += "/100"
+                    else:
+                        plano += simbolo
+
+                cinta = []
+                pieza = ""
+
+                for runa in plano:
+                    if runa in "0123456789.":
+                        pieza += runa
+                    elif runa in "+-" and pieza == "" and (cinta == [] or cinta[-1] in "+-*/"):
+                        pieza += runa
+                    elif runa in "+-*/":
+                        if pieza != "":
+                            cinta += [pieza]
+                            pieza = ""
+                        cinta += [runa]
+
+                if pieza != "":
+                    cinta += [pieza]
+
+                if cinta == [] or cinta[0] in "+-*/" or cinta[-1] in "+-*/":
+                    pantalla.innerText = "Error"
+                else:
+                    idx = 0
+                    while idx < len(cinta):
+                        if cinta[idx] == "*" or cinta[idx] == "/":
+                            izq = float(cinta[idx - 1])
+                            der = float(cinta[idx + 1])
+
+                            if cinta[idx] == "*":
+                                fundido = izq * der
+                            else:
+                                fundido = izq / der
+
+                            cinta[idx - 1 : idx + 2] = [str(fundido)]
+                        else:
+                            idx += 1
+
+                    nucleo = float(cinta[0])
+                    idx = 1
+                    while idx < len(cinta):
+                        operador = cinta[idx]
+                        siguiente = float(cinta[idx + 1])
+
+                        if operador == "+":
+                            nucleo += siguiente
+                        elif operador == "-":
+                            nucleo -= siguiente
+                        idx += 2
+
+                    if nucleo == int(nucleo):
+                        pantalla.innerText = str(int(nucleo))
+                    else:
+                        pantalla.innerText = str(nucleo)
             except:
                 pantalla.innerText = "Error"
 
@@ -38,4 +93,4 @@ while True:
             else:
                 pantalla.innerText = texto + tecla
 
-    await asyncio.sleep(0.01)
+    await asyncio.sleep(0.05)
